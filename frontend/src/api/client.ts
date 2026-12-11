@@ -10,9 +10,16 @@ import type {
 } from "../types/brand";
 
 const rawBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || "";
+const fallbackVercelBackend =
+  import.meta.env.PROD &&
+  typeof window !== "undefined" &&
+  window.location.hostname.endsWith(".vercel.app")
+    ? "https://brandpulse-ai-wmnt.onrender.com"
+    : "";
+
 const API_BASE = rawBase
   ? (/^https?:\/\//i.test(rawBase) ? rawBase : `https://${rawBase}`).replace(/\/$/, "")
-  : "";
+  : fallbackVercelBackend;
 
 function formatHttpError(status: number, detail?: string): string {
   if (detail) return detail;
