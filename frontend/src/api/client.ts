@@ -9,7 +9,18 @@ import type {
   TemplateStyle,
 } from "../types/brand";
 
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "";
+const rawBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || "";
+const API_BASE = rawBase
+  ? (/^https?:\/\//i.test(rawBase) ? rawBase : `https://${rawBase}`).replace(/\/$/, "")
+  : "";
+
+function formatHttpError(status: number, detail?: string): string {
+  if (detail) return detail;
+  if (status === 405 && import.meta.env.PROD && !API_BASE) {
+    return "Backend API URL (VITE_API_BASE_URL) is not configured for this deployed frontend. Add VITE_API_BASE_URL in Vercel Environment Variables pointing to your Render backend URL, then redeploy.";
+  }
+  return `Request failed with status ${status}`;
+}
 
 function buildHeaders(apiConfig?: ApiSettingsConfig): Record<string, string> {
   const headers: Record<string, string> = {
@@ -50,14 +61,14 @@ export async function analyzeBrandStream(
   });
 
   if (!res.ok) {
-    let message = `Request failed with status ${res.status}`;
+    let detail: string | undefined;
     try {
       const err = await res.json();
-      if (err?.detail) message = err.detail;
+      if (err?.detail) detail = err.detail;
     } catch {
       // ignore non-json error
     }
-    throw new Error(message);
+    throw new Error(formatHttpError(res.status, detail));
   }
 
   if (!res.body) {
@@ -128,14 +139,14 @@ export async function generateSocialPost(params: {
   });
 
   if (!res.ok) {
-    let message = `Post generation failed (${res.status})`;
+    let detail: string | undefined;
     try {
       const err = await res.json();
-      if (err?.detail) message = err.detail;
+      if (err?.detail) detail = err.detail;
     } catch {
       // ignore
     }
-    throw new Error(message);
+    throw new Error(formatHttpError(res.status, detail));
   }
 
   return res.json();
