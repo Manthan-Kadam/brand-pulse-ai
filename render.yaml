@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: brandpulse-api
+    name: brandpulse-ai
     runtime: docker
-    dockerfilePath: ./backend/Dockerfile
-    dockerContext: ./backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     plan: free
     envVars:
       - key: AI_PROVIDER

@@ -75,10 +75,12 @@ npm run build
 
 ## Live Deployment Guide
 
-1. **Backend (Render / Railway / Fly.io via Docker):**
-   - Use `backend/Dockerfile` (or the root `render.yaml` blueprint), which uses Microsoft's official Playwright Python image with Chromium pre-installed.
-   - Set environment variables: `GEMINI_API_KEY` or `OPENAI_API_KEY`, and `CORS_ORIGINS=https://your-frontend-domain.vercel.app`.
-2. **Frontend (Vercel / Netlify):**
-   - Root directory: `frontend`
-   - Build command: `npm run build`, Output directory: `dist`
-   - Set `VITE_API_BASE_URL=https://your-backend-service.onrender.com`
+### Option 1: Single-URL Render Deployment (Recommended — Zero CORS / Zero 405)
+The root [Dockerfile](Dockerfile) and [render.yaml](render.yaml) build **both** the React frontend and the FastAPI + Playwright backend into a single service:
+1. Go to **[dashboard.render.com](https://dashboard.render.com)** → **New +** → **Blueprint** and select your GitHub repository.
+2. Add your API keys in Render Environment Variables (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, and/or `GEMINI_API_KEY`).
+3. Deploy — Render serves the React UI at `/` and the FastAPI endpoints at `/api/*` on the same domain.
+
+### Option 2: Split Deployment (Render Backend + Vercel Frontend)
+1. **Backend:** Deploy using `backend/Dockerfile` on Render/Railway and set `CORS_ORIGINS=https://your-app.vercel.app`.
+2. **Frontend:** Deploy `frontend/` on Vercel and set `VITE_API_BASE_URL=https://your-backend.onrender.com` before building.
